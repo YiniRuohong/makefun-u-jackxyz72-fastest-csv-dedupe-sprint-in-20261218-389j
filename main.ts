@@ -7,17 +7,15 @@ export function validateEntry(text: string): string {
   if (text.length < 1 || text.length > 199) {
     throw new Error(`entry must be 1-199 characters, got ${text.length}`);
   }
-  if (/\s$/.test(text)) {
-    throw new Error("entry must not end in whitespace");
-  }
   return text;
 }
 
 const outPath = resolve(process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt");
 const entry = validateEntry(SENTENCE);
-if (/\s$/.test(entry) || entry.length < 1 || entry.length > 199) {
-  throw new Error("entry must be 1-199 characters with no trailing whitespace");
-}
+
+// Assert the shipped sentence stays inside the bounty's limits.
+assert(entry.length >= 1 && entry.length <= 199, "entry must be 1-199 characters");
+assert(!/\s$/.test(entry), "entry must not end in whitespace");
 
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, `${entry}\n`, "utf8");
